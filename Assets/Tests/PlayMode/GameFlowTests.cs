@@ -1,0 +1,50 @@
+using System.Collections;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+public class GameFlowTests
+{
+    // Boot() が自前で GameFlow を作っていたら、テストが別のプレイヤーを掴んでしまう
+    [SetUp] public void SetUp() { Assert.IsNull(Object.FindFirstObjectByType<GameFlow>(), "Boot() がテスト中に動いた"); }
+
+    // GameFlow（OnDestroy で Zone.Entered の購読を外す）・プレイヤー・マップを消し、重力を戻す
+    [UnityTearDown] public IEnumerator TearDown() {
+        foreach (var gf in Object.FindObjectsByType<GameFlow>()) Object.Destroy(gf.gameObject);
+        foreach (var p in Object.FindObjectsByType<SurfMovement>()) Object.Destroy(p.gameObject);
+        var map = GameObject.Find("Map"); if (map != null) Object.Destroy(map);
+        Physics.gravity = new Vector3(0, -800, 0);
+        yield return null; }
+
+    static GameFlow MakeFlow() {
+        Maps.All = new[] { Maps.TestMap() };
+        return new GameObject("GameFlow").AddComponent<GameFlow>(); }
+
+    [UnityTest] public IEnumerator FallingBelowKillYRespawnsAtCheckpoint() {
+        var gf = MakeFlow(); gf.LoadMap(0);
+        Physics.gravity = Vector3.zero;                           // 空中の respawnPos から落ちないよう、位置と速度を純粋に比べる
+        var p = Object.FindFirstObjectByType<SurfMovement>();
+        var rb = p.GetComponent<Rigidbody>();
+        gf.ForceCheckpoint(Maps.All[0].checkpoints[0]);
+        p.Teleport(new Vector3(0, Maps.All[0].killY - 10, 0), 0f);   // 補間 ON なので transform ではなく Teleport で動かす
+        rb.linearVelocity = new Vector3(500, -500, 0);
+        yield return null; yield return new WaitForFixedUpdate();
+        Assert.That(Vector3.Distance(Maps.All[0].checkpoints[0].respawnPos, rb.position), Is.LessThan(0.01f));
+        Assert.AreEqual(Vector3.zero, rb.linearVelocity); }
+    [UnityTest] public IEnumerator ResetRunReturnsToStartWithZeroTimer() {
+        var gf = MakeFlow(); gf.LoadMap(0);
+        var p = Object.FindFirstObjectByType<SurfMovement>();
+        p.Teleport(new Vector3(0, 100, 250), 0f);                 // Start ゾーンの外
+        for (int i = 0; i < 10; i++) yield return null;
+        Assert.Greater(gf.Timer, 0f);
+        gf.ResetRun();
+        Assert.That(Vector3.Distance(Maps.All[0].startPos, p.GetComponent<Rigidbody>().position), Is.LessThan(0.01f));   // 1 フレーム待つと重力で少し落ちるので直後に見る
+        yield return null;
+        Assert.AreEqual(0f, gf.Timer, 1e-3f); }
+    [UnityTest] public IEnumerator EnteringGoalSetsCleared() {
+        var gf = MakeFlow(); gf.LoadMap(0);
+        var p = Object.FindFirstObjectByType<SurfMovement>();
+        p.Teleport(Maps.All[0].goal.center, 0f);
+        yield return new WaitForFixedUpdate(); yield return new WaitForFixedUpdate();
+        Assert.IsTrue(gf.Cleared); }
+}
