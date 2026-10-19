@@ -20,6 +20,7 @@ public class GameFlow : MonoBehaviour
     {
         // PlayMode テストランナーは "InitTestScene…" という仮シーンで Play に入る。テストは GameFlow を自分で作る
         if (Instance != null || SceneManager.GetActiveScene().name.StartsWith("InitTestScene")) return;
+        if (Camera.main != null) Object.Destroy(Camera.main.gameObject);   // シーン既定の Main Camera がプレイヤーのカメラと二重に描画しないよう消す
         new GameObject("GameFlow").AddComponent<GameFlow>().LoadMap(0);
     }
 
