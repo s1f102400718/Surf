@@ -53,7 +53,8 @@ public class SurfMovement : MonoBehaviour
         GroundNormal = Vector3.up;
         if (Physics.SphereCast(rb.position, Radius, Vector3.down, out var hit, HalfHeight - Radius + GroundProbe,
                                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
-            && Vector3.Angle(hit.normal, Vector3.up) <= maxGroundAngle)
+            && Vector3.Angle(hit.normal, Vector3.up) <= maxGroundAngle
+            && !hit.collider.name.StartsWith("Ramp"))   // Ramp は何度でも接地しない: 箱 2 枚の稜線にできる 30° の台に立てないように
         {
             IsGrounded = true;
             GroundNormal = hit.normal;

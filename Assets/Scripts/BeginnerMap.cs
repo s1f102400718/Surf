@@ -6,6 +6,7 @@ using UnityEngine;
 public static class BeginnerMap
 {
     const float Tilt = 60f;              // ランプの傾き（45° を超えると地面扱いされず滑る）
+    const float Thickness = 8f;          // ランプの板厚。屋根の稜線で高い側の端面が両脇の面から飛び出す量になる
     const float FaceWidth = 512f;        // ランプ面の幅
     const float NarrowWidth = 384f;      // 終盤の細い屋根
     const float RampLength = 1536f;
@@ -82,8 +83,8 @@ public static class BeginnerMap
     // 上面の高い側の辺（稜線）が edge を通るランプ 1 枚。tilt>0 なら高い辺は箱の +X 端、tilt<0 なら -X 端
     static void Ramp(List<Block> blocks, Vector3 edge, float length, float width, float tilt)
     {
-        float hx = width / 2 * Cos - 16 * Sin, hy = width / 2 * Sin + 16 * Cos;
-        blocks.Add(new Block { type = BlockType.Ramp, center = edge - new Vector3(Mathf.Sign(tilt) * hx, hy, 0), size = new Vector3(width, 32, length), tilt = tilt });
+        float hx = width / 2 * Cos - Thickness / 2 * Sin, hy = width / 2 * Sin + Thickness / 2 * Cos;
+        blocks.Add(new Block { type = BlockType.Ramp, center = edge - new Vector3(Mathf.Sign(tilt) * hx, hy, 0), size = new Vector3(width, Thickness, length), tilt = tilt });
     }
 
     // 稜線を共有する 2 枚で屋根を作る（左面は -X へ、右面は +X へ下る）
