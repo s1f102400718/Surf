@@ -34,7 +34,10 @@ public class SurfMovementTests
         var v = p.GetComponent<Rigidbody>().linearVelocity;
         Debug.Log($"[Ramp60] expected={expected.magnitude:F3} measured={v.magnitude:F3} dot(v,n)={Vector3.Dot(v, n):F3} v={v} distFromRampCenterAlongN={Vector3.Dot(p.GetComponent<Rigidbody>().position, n):F2}");
         Assert.GreaterOrEqual(v.magnitude, expected.magnitude * 0.95f, "面に沿う速度が 95% 未満");
-        Assert.LessOrEqual(Vector3.Dot(v, n), 5f, "面から跳ねている"); }
+        Assert.LessOrEqual(Vector3.Dot(v, n), 5f, "面から跳ねている");
+        // 当たらずに v0 のまま素通りしても上の 2 つは通るので、実際に面へ乗ったことを縛る
+        Assert.AreEqual(0f, Vector3.Dot(v, n), 5f, "面に当たっていない（法線方向の速度が残っている）");
+        Assert.AreEqual(42f, Vector3.Dot(p.GetComponent<Rigidbody>().position, n), 1f, "面の上に乗っていない"); }
     [UnityTest] public IEnumerator Ramp60IsNotGrounded() {
         Physics.gravity = new Vector3(0, -800, 0);
         var ramp = MakeRamp(Vector3.zero);
@@ -47,6 +50,7 @@ public class SurfMovementTests
         Physics.gravity = new Vector3(0, -800, 0);
         var floor = GameObject.CreatePrimitive(PrimitiveType.Cube); floor.transform.localScale = new Vector3(1024, 32, 1024);
         var p = PlayerFactory.Create(); p.transform.position = new Vector3(0, 16 + 36 + 1, 0);
+        p.GetComponent<PlayerInputReader>().enabled = false;   // キーボードがある環境で jumpHeld を上書きさせない
         for (int i = 0; i < 30; i++) yield return new WaitForFixedUpdate();
         Assert.IsTrue(p.IsGrounded);
         p.jumpHeld = true; yield return new WaitForFixedUpdate(); yield return new WaitForFixedUpdate();
