@@ -44,8 +44,11 @@ public class SurfMovementTests
         var p = PlayerFactory.Create();
         var n = ramp.transform.rotation * Vector3.up;
         p.transform.position = n * 40f;
+        p.GetComponent<PlayerInputReader>().enabled = false;   // キーボードがある環境で jumpHeld を上書きさせない
+        p.jumpHeld = true;                                     // 60° 面ではジャンプ速度を得てはいけない
         for (int i = 0; i < 30; i++) yield return new WaitForFixedUpdate();
-        Assert.IsFalse(p.IsGrounded); }
+        Assert.IsFalse(p.IsGrounded);
+        Assert.Less(p.GetComponent<Rigidbody>().linearVelocity.y, 250f); }
     // 名前が Ramp で始まる面は 45° 未満でも接地しない（対照: FlatFloor テストの床は名前 "Cube" のまま接地する）
     [UnityTest] public IEnumerator Ramp30NamedRampIsNotGrounded() {
         Physics.gravity = new Vector3(0, -800, 0);

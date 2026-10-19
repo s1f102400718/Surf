@@ -7,7 +7,8 @@ using UnityEngine.TestTools;
 public class GameFlowTests
 {
     // Boot() が自前で GameFlow を作っていたら、テストが別のプレイヤーを掴んでしまう
-    [SetUp] public void SetUp() { Assert.IsNull(Object.FindFirstObjectByType<GameFlow>(), "Boot() がテスト中に動いた"); }
+    MapData[] savedMaps;   // Maps.All は static なので、差し替えたテスト後に戻す
+    [SetUp] public void SetUp() { savedMaps = Maps.All; Assert.IsNull(Object.FindFirstObjectByType<GameFlow>(), "Boot() がテスト中に動いた"); }
 
     // GameFlow（OnDestroy で Zone.Entered の購読を外す）・プレイヤー・マップを消し、重力を戻す
     [UnityTearDown] public IEnumerator TearDown() {
@@ -15,6 +16,7 @@ public class GameFlowTests
         foreach (var p in Object.FindObjectsByType<SurfMovement>()) Object.Destroy(p.gameObject);
         var map = GameObject.Find("Map"); if (map != null) Object.Destroy(map);
         Physics.gravity = new Vector3(0, -800, 0);
+        Maps.All = savedMaps;
         yield return null; }
 
     // 床＋ランプ 1 枚＋チェックポイント＋ゴール。startPos は床の上（足元が床から 1 浮く）で Start ゾーンの中
@@ -46,13 +48,16 @@ public class GameFlowTests
     [UnityTest] public IEnumerator ResetRunReturnsToStartWithZeroTimer() {
         var gf = MakeFlow(); gf.LoadMap(0);
         var p = Object.FindFirstObjectByType<SurfMovement>();
-        p.Teleport(new Vector3(0, 100, 250), 0f);                 // Start ゾーンの外
-        for (int i = 0; i < 10; i++) yield return null;
-        Assert.Greater(gf.Timer, 0f);
-        gf.ResetRun();
+        gf.ForceCheckpoint(Maps.All[0].checkpoints[0]);
+        p.Teleport(Maps.All[0].goal.center, 0f);
+        yield return new WaitForFixedUpdate(); yield return new WaitForFixedUpdate();
+        Assert.IsTrue(gf.Cleared);
+        gf.OnResetPressed();                                      // クリア後の R = ResetRun
+        Assert.IsFalse(gf.Cleared);
+        Assert.IsNull(gf.LastCheckpoint);
+        Assert.AreEqual(0f, gf.Timer);
         Assert.That(Vector3.Distance(Maps.All[0].startPos, p.GetComponent<Rigidbody>().position), Is.LessThan(0.01f));   // 1 フレーム待つと重力で少し落ちるので直後に見る
-        yield return null;
-        Assert.AreEqual(0f, gf.Timer, 1e-3f); }
+        yield return null; }
     [UnityTest] public IEnumerator EnteringGoalSetsCleared() {
         var gf = MakeFlow(); gf.LoadMap(0);
         var p = Object.FindFirstObjectByType<SurfMovement>();

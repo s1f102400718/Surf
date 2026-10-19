@@ -38,6 +38,7 @@ public static class PlayerFactory
         cam.tag = "MainCamera";
         cam.transform.SetParent(player.transform, false);
         cam.transform.localPosition = new Vector3(0f, 28f, 0f);
+        cam.AddComponent<AudioListener>();   // Boot が既定の Main Camera（と AudioListener）を消すので自前で付ける
         cam.AddComponent<Camera>().farClipPlane = 20000f;
         cam.AddComponent<MouseLook>().yawTarget = player.transform;
 

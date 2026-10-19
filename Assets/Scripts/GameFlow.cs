@@ -68,6 +68,9 @@ public class GameFlow : MonoBehaviour
         else if (z.kind == ZoneKind.Goal) Cleared = true;
     }
 
+    // R キー: クリア後は最初から、途中ならチェックポイントへ
+    public void OnResetPressed() { if (Cleared) ResetRun(); else Respawn(); }
+
     void Update()
     {
         if (player == null) return;
@@ -76,11 +79,11 @@ public class GameFlow : MonoBehaviour
         // Start ゾーンの中ではタイマー 0。出たら走り出し、ゴールで止まる（トリガーの Exit ではなく箱の内外で判定）
         if (!Cleared) Timer = new Bounds(map.start.center, map.start.size).Contains(pos) ? 0f : Timer + Time.deltaTime;
 
-        if (pos.y < map.killY) Respawn();
+        if (pos.y < map.killY) { if (Cleared) ResetRun(); else Respawn(); }
 
         var k = Keyboard.current;
         if (k == null) return;   // バッチモードのテストではキーボードが無い
-        if (k.rKey.wasPressedThisFrame) { if (Cleared) ResetRun(); else Respawn(); }
+        if (k.rKey.wasPressedThisFrame) OnResetPressed();
         if (k.digit1Key.wasPressedThisFrame) LoadMap(0);
         if (k.digit2Key.wasPressedThisFrame) LoadMap(1);
     }

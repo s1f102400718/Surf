@@ -23,6 +23,8 @@ public static class BeginnerMap
     // 各区間の上端（屋根の稜線・片面ランプの上端・床の上面）の高さ。前の区間の下端より下に置く
     const float Seg1Y = -256f, Seg2Y = -768f, CorridorY = -1408f, Seg4Y = -1664f, Seg5Y = -2304f, GoalY = -2816f;
 
+    const float StartOffsetX = 24f;   // 棟の真上だと直進で釣り合って不安定になるので、+X 面側へずらして直進で面に乗せる
+
     public static MapData Create()
     {
         var blocks = new List<Block>();
@@ -67,7 +69,7 @@ public static class BeginnerMap
 
         return new MapData {
             name = "surf_beginner",
-            startPos = new Vector3(0, 37, 0), startYaw = 0,   // 足元が床から 1 浮く
+            startPos = new Vector3(StartOffsetX, 37, 0), startYaw = 0,   // 足元が床から 1 浮く
             start = new Checkpoint { center = new Vector3(0, 64, 0), size = new Vector3(StartSize, 128, StartSize) },
             goal = new Checkpoint { center = goalCenter + Vector3.up * ZoneHeadroom / 2, size = new Vector3(GoalSize, ZoneHeadroom, GoalSize) },
             checkpoints = cps, blocks = blocks,

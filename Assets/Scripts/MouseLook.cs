@@ -16,8 +16,14 @@ public class MouseLook : MonoBehaviour
 
     void Update()
     {
-        if (Mouse.current != null) AddLook(Mouse.current.delta.ReadValue());
         if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) Cursor.lockState = CursorLockMode.None;
+        if (Cursor.lockState != CursorLockMode.Locked)
+        {
+            // Esc で外した後は、クリックで再ロックするまで視点を回さない
+            if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) Cursor.lockState = CursorLockMode.Locked;
+            return;
+        }
+        if (Mouse.current != null) AddLook(Mouse.current.delta.ReadValue());
     }
 
     public void AddLook(Vector2 delta)
