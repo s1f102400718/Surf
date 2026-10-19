@@ -1,12 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using static MapParts;
 
 // surf_beginner 風。+Z へ進み、区間ごとに下がっていく。試遊して直す数値はここに並べる
 public static class BeginnerMap
 {
-    const float Tilt = 60f;              // ランプの傾き（45° を超えると地面扱いされず滑る）
-    const float Thickness = 8f;          // ランプの板厚。屋根の稜線で高い側の端面が両脇の面から飛び出す量になる
     const float FaceWidth = 512f;        // ランプ面の幅
     const float NarrowWidth = 384f;      // 終盤の細い屋根
     const float RampLength = 1536f;
@@ -19,13 +18,10 @@ public static class BeginnerMap
     const float OneSidedEdgeX = 128f;    // 区間 4 の片面ランプの上端 X（面が X=0 をまたぐように）
     const float CorridorWidth = 1280f, CorridorLength = 1024f, CorridorWallHeight = 128f;
     const float GoalSize = 1024f;
-    const float RespawnLift = 64f;       // リスポーン位置をランプ上端から法線方向に浮かせる距離
-    const float ZoneDepth = 128f, ZoneHeadroom = 800f, ZoneMargin = 128f;
+    const float ZoneMargin = 128f;
 
     // 各区間の上端（屋根の稜線・片面ランプの上端・床の上面）の高さ。前の区間の下端より下に置く
     const float Seg1Y = -256f, Seg2Y = -768f, CorridorY = -1408f, Seg4Y = -1664f, Seg5Y = -2304f, GoalY = -2816f;
-
-    static readonly float Sin = Mathf.Sin(Tilt * Mathf.Deg2Rad), Cos = Mathf.Cos(Tilt * Mathf.Deg2Rad);
 
     public static MapData Create()
     {
@@ -76,37 +72,5 @@ public static class BeginnerMap
             goal = new Checkpoint { center = goalCenter + Vector3.up * ZoneHeadroom / 2, size = new Vector3(GoalSize, ZoneHeadroom, GoalSize) },
             checkpoints = cps, blocks = blocks,
             killY = blocks.Min(Bottom) - 500 };
-    }
-
-    static Block Box(BlockType type, Vector3 center, Vector3 size) => new Block { type = type, center = center, size = size };
-
-    // 上面の高い側の辺（稜線）が edge を通るランプ 1 枚。tilt>0 なら高い辺は箱の +X 端、tilt<0 なら -X 端
-    static void Ramp(List<Block> blocks, Vector3 edge, float length, float width, float tilt)
-    {
-        float hx = width / 2 * Cos - Thickness / 2 * Sin, hy = width / 2 * Sin + Thickness / 2 * Cos;
-        blocks.Add(new Block { type = BlockType.Ramp, center = edge - new Vector3(Mathf.Sign(tilt) * hx, hy, 0), size = new Vector3(width, Thickness, length), tilt = tilt });
-    }
-
-    // 稜線を共有する 2 枚で屋根を作る（左面は -X へ、右面は +X へ下る）
-    static void Roof(List<Block> blocks, Vector3 peak, float length, float width)
-    {
-        Ramp(blocks, peak, length, width, Tilt);
-        Ramp(blocks, peak, length, width, -Tilt);
-    }
-
-    // +Tilt 面の上端（x, y）から法線 (-sin, cos) 方向に浮かせた点。区間の頭から少し入った Z に置く
-    static Vector3 Hover(float x, float y, float zStart) => new Vector3(x - RespawnLift * Sin, y + RespawnLift * Cos, zStart + ZoneDepth / 2);
-
-    // 区間の頭のチェックポイント。上は区間の上端 + ZoneHeadroom（前の区間から飛んでくる高さ）、下は区間の下端まで
-    static Checkpoint Cp(float zStart, float width, float top, float bottom, Vector3 respawn) => new Checkpoint {
-        center = new Vector3(0, (top + ZoneHeadroom + bottom) / 2, zStart + ZoneDepth / 2),
-        size = new Vector3(width, top + ZoneHeadroom - bottom, ZoneDepth),
-        respawnPos = respawn, respawnYaw = 0 };
-
-    // 回転した箱の一番低い点
-    static float Bottom(Block b)
-    {
-        var m = Matrix4x4.Rotate(Quaternion.Euler(0, b.yaw, b.tilt));
-        return b.center.y - (Mathf.Abs(m.m10) * b.size.x + Mathf.Abs(m.m11) * b.size.y + Mathf.Abs(m.m12) * b.size.z) / 2;
     }
 }
