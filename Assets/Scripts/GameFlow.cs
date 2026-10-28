@@ -6,6 +6,7 @@ using UnityEngine.SceneManagement;
 public class GameFlow : MonoBehaviour
 {
     public static GameFlow Instance;
+    public const float Gravity = 700f;   // Source の sv_gravity 相当。800 が CS 既定、少し軽めにしている
 
     public float Timer { get; private set; }
     public bool Cleared { get; private set; }
@@ -27,7 +28,7 @@ public class GameFlow : MonoBehaviour
     void Awake()
     {
         Instance = this;
-        Physics.gravity = new Vector3(0, -800, 0);
+        Physics.gravity = new Vector3(0, -GameFlow.Gravity, 0);
         Time.fixedDeltaTime = 0.01f;
     }
 

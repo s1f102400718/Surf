@@ -16,7 +16,6 @@ public static class UtopiaMap
     const float Gap = 256f;              // 区間どうしの Z 方向のすき間
     const float Jump1Gap = 640f, Jump2Gap = 832f;   // ジャンプ区間の空白（下に何もない）。届かなければここを直す
     const float LaunchSpeed = 700f;      // 飛び出す時の +Z 速度の想定
-    const float Gravity = 800f;
     const float JumpMargin = 256f;       // 想定より遅く飛んでも着地面に届くよう、さらに下げる量
     const float GoalDrop = 192f;         // 最後の屋根の下端からゴール台の上面まで
     const float GoalSize = 1024f;
@@ -26,7 +25,7 @@ public static class UtopiaMap
     const float Seg1Y = -256f, Seg2Y = -768f, Seg3Y = -1280f;
 
     // 空白 gap を LaunchSpeed で越える間に落ちる高さ + 余裕。着地側の稜線をこれだけ下げる
-    static float JumpDrop(float gap) => Gravity / 2 * (gap / LaunchSpeed) * (gap / LaunchSpeed) + JumpMargin;
+    static float JumpDrop(float gap) => GameFlow.Gravity / 2 * (gap / LaunchSpeed) * (gap / LaunchSpeed) + JumpMargin;
 
     const float StartOffsetX = 24f;   // 棟の真上だと直進で釣り合って不安定になるので、+X 面側へずらして直進で面に乗せる
 

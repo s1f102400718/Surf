@@ -15,7 +15,7 @@ public class GameFlowTests
         foreach (var gf in Object.FindObjectsByType<GameFlow>()) Object.Destroy(gf.gameObject);
         foreach (var p in Object.FindObjectsByType<SurfMovement>()) Object.Destroy(p.gameObject);
         var map = GameObject.Find("Map"); if (map != null) Object.Destroy(map);
-        Physics.gravity = new Vector3(0, -800, 0);
+        Physics.gravity = new Vector3(0, -GameFlow.Gravity, 0);
         Maps.All = savedMaps;
         yield return null; }
 

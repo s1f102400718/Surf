@@ -34,7 +34,7 @@ Counter-Strike の Surf（急斜面のランプに張り付き、空中で A/D �
 ### 単位と物理定数
 
 - **1 Unity 単位 = 1 Hammer 単位**（Source のマップ寸法・速度定数をそのまま流用するため）
-- Unity の `Physics.gravity` は (0, −800, 0)
+- Unity の `Physics.gravity` は (0, −`GameFlow.Gravity`, 0)。既定 700（CS の 800 より少し軽め）
 - プレイヤーはカプセル 直径 32・高さ 72（Source の立ち姿勢）、目の高さ 64
 - 既定値（Inspector で変更可）
   - `sv_airaccelerate` = 150（Surf サーバーの定番値）

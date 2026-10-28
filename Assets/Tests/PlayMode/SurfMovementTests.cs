@@ -10,7 +10,7 @@ public class SurfMovementTests
     // 生成物（コライダーを持つもの＝プレイヤー・ランプ・床）を消し、重力を戻す。Destroy は遅延なので 1 フレーム待つ
     [UnityTearDown] public IEnumerator TearDown() {
         foreach (var c in Object.FindObjectsByType<Collider>()) Object.Destroy(c.gameObject);
-        Physics.gravity = new Vector3(0, -800, 0);
+        Physics.gravity = new Vector3(0, -GameFlow.Gravity, 0);
         yield return null; }
 
     static GameObject MakeRamp(Vector3 center) {
@@ -39,7 +39,7 @@ public class SurfMovementTests
         Assert.AreEqual(0f, Vector3.Dot(v, n), 5f, "面に当たっていない（法線方向の速度が残っている）");
         Assert.AreEqual(42f, Vector3.Dot(p.GetComponent<Rigidbody>().position, n), 1f, "面の上に乗っていない"); }
     [UnityTest] public IEnumerator Ramp60IsNotGrounded() {
-        Physics.gravity = new Vector3(0, -800, 0);
+        Physics.gravity = new Vector3(0, -GameFlow.Gravity, 0);
         var ramp = MakeRamp(Vector3.zero);
         var p = PlayerFactory.Create();
         var n = ramp.transform.rotation * Vector3.up;
@@ -51,14 +51,14 @@ public class SurfMovementTests
         Assert.Less(p.GetComponent<Rigidbody>().linearVelocity.y, 250f); }
     // 名前が Ramp で始まる面は 45° 未満でも接地しない（対照: FlatFloor テストの床は名前 "Cube" のまま接地する）
     [UnityTest] public IEnumerator Ramp30NamedRampIsNotGrounded() {
-        Physics.gravity = new Vector3(0, -800, 0);
+        Physics.gravity = new Vector3(0, -GameFlow.Gravity, 0);
         var ramp = MakeRamp(Vector3.zero); ramp.name = "Ramp0"; ramp.transform.rotation = Quaternion.Euler(0, 0, 30);
         var p = PlayerFactory.Create();
         p.transform.position = ramp.transform.rotation * Vector3.up * 50f;   // 面の中央から法線方向に 50（足元が面から少し浮く）
         for (int i = 0; i < 30; i++) yield return new WaitForFixedUpdate();
         Assert.IsFalse(p.IsGrounded); }
     [UnityTest] public IEnumerator FlatFloorIsGroundedAndSpaceJumps() {
-        Physics.gravity = new Vector3(0, -800, 0);
+        Physics.gravity = new Vector3(0, -GameFlow.Gravity, 0);
         var floor = GameObject.CreatePrimitive(PrimitiveType.Cube); floor.transform.localScale = new Vector3(1024, 32, 1024);
         var p = PlayerFactory.Create(); p.transform.position = new Vector3(0, 16 + 36 + 1, 0);
         p.GetComponent<PlayerInputReader>().enabled = false;   // キーボードがある環境で jumpHeld を上書きさせない
